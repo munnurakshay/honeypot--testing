@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Dashboard</title>
+  <style>
+    body {
+      font-family: Arial;
+      background: #0f172a;
+      color: white;
+      padding: 20px;
+    }
+    .card {
+      background: #1e293b;
+      padding: 15px;
+      margin: 10px;
+      border-radius: 8px;
+      display: inline-block;
+    }
+    table {
+      width: 100%;
+      margin-top: 20px;
+    }
+    td, th {
+      padding: 10px;
+      border-bottom: 1px solid gray;
+    }
+    .bot { color: red; }
+    .human { color: lightgreen; }
+  </style>
+</head>
+
+<body>
+
+<h1>🛡️ Honeypot Dashboard</h1>
+
+<div id="stats"></div>
+
+<h2>🚨 Recent Logs</h2>
+<table id="logs"></table>
+
+<h2>🚫 Blocked IPs</h2>
+<ul id="blocked"></ul>
+
+<script>
+async function loadData() {
+    const stats = await fetch("/stats").then(r => r.json());
+    const logs = await fetch("/logs").then(r => r.json());
+    const blocked = await fetch("/blocked").then(r => r.json());
+
+    document.getElementById("stats").innerHTML = `
+        <div class="card">Total: ${stats.total}</div>
+        <div class="card">Humans: ${stats.humans}</div>
+        <div class="card">Bots: ${stats.bots}</div>
+        <div class="card">Blocked: ${stats.blocked}</div>
+    `;
+
+    const logTable = document.getElementById("logs");
+    logTable.innerHTML = `
+      <tr>
+        <th>IP</th>
+        <th>Location</th>
+        <th>Type</th>
+        <th>Count</th>
+      </tr>`;
+
+    logs.forEach(l => {
+        logTable.innerHTML += `
+        <tr>
+            <td>${l.ip}</td>
+            <td>${l.city}, ${l.country}</td>
+            <td class="${l.type.startsWith('BOT') ? 'bot' : 'human'}">${l.type}</td>
+            <td>${l.count}</td>
+        </tr>`;
+    });
+
+    const blockedList = document.getElementById("blocked");
+    blockedList.innerHTML = "";
+    blocked.forEach(ip => {
+        blockedList.innerHTML += `<li>${ip}</li>`;
+    });
+}
+
+setInterval(loadData, 2000);
+loadData();
+</script>
+
+</body>
+</html>
